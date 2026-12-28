@@ -1,13 +1,20 @@
 (definition) @indent
 
-((parameters (parameter)) @aligned_indent
+((parameters
+  (parameter)) @aligned_indent
   (#set! "delimiter" "()"))
 
 "}" @indent_end
 
-[ "{" "}" ] @branch
+[
+  "{"
+  "}"
+] @branch
 
-[ "(" ")" ] @branch
+[
+  "("
+  ")"
+] @branch
 
 [
   (ERROR)
