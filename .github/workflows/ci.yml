@@ -2,33 +2,125 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - "**"
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: true
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    name: Test parser
+    runs-on: ${{matrix.os}}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 16
-      - run: npm install
-      - run: npm test
+      - name: Set up repository
+        uses: actions/checkout@v7
 
-  test_windows:
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v4
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+
+      - name: Run tests
+        uses: tree-sitter/parser-test-action@v3
+
+      - name: Set up examples (apache/thrift)
+        uses: actions/checkout@v7
         with:
-          node-version: 16
-      - run: npm install
-      - run: npm run-script test-windows
+          repository: apache/thrift
+          ref: f377dd3445362b5d5f051f549a12424663801894
+          path: examples/thrift
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (facebook/fbthrift)
+        uses: actions/checkout@v7
+        with:
+          repository: facebook/fbthrift
+          ref: 99eb53387238ff0116ba26cf83bd75203252be04
+          path: examples/fbthrift
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (twitter/scrooge)
+        uses: actions/checkout@v7
+        with:
+          repository: twitter/scrooge
+          ref: b455e1c4385520662c716b24e7a091eb9098ea75
+          path: examples/scrooge
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (line/armeria)
+        uses: actions/checkout@v7
+        with:
+          repository: line/armeria
+          ref: 72de6ff3ce1f732eebf2f325d0c54863fc7a0a5d
+          path: examples/armeria
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (cloudwego/pilota)
+        uses: actions/checkout@v7
+        with:
+          repository: cloudwego/pilota
+          ref: a6cac667fa32e799bcd9139f344e19f6f6ee0061
+          path: examples/pilota
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (jaegertracing/jaeger-idl)
+        uses: actions/checkout@v7
+        with:
+          repository: jaegertracing/jaeger-idl
+          ref: 05fe64e9c305526901f70ff692030b388787e388
+          path: examples/jaeger-idl
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Set up examples (stripe-archive/herringbone)
+        uses: actions/checkout@v7
+        with:
+          repository: stripe-archive/herringbone
+          ref: 4f0524287ef47fc897702d654572bbeee1004879
+          path: examples/herringbone
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            *.thrift
+
+      - name: Parse examples
+        uses: tree-sitter/parse-action@v5
+        with:
+          files: |-
+            examples/**/*.thrift
+            !examples/scrooge/scrooge-linter/src/test/thrift/fail/invalid.thrift
+
+  query:
+    name: Validate queries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up repository
+        uses: actions/checkout@v7
+
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+
+      - name: Build parser
+        run: tree-sitter build
+
+      - name: Set up ts_query_ls
+        run: curl -fL https://github.com/ribru17/ts_query_ls/releases/latest/download/ts_query_ls-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+
+      - name: Check queries
+        run: ./ts_query_ls check -f queries/
