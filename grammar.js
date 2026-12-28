@@ -9,9 +9,6 @@
  */
 
 // deno-lint-ignore-file ban-ts-comment
-/* eslint-disable arrow-parens */
-/* eslint-disable camelcase */
-/* eslint-disable-next-line spaced-comment */
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
@@ -121,7 +118,6 @@ const namespace_languages_ext = [
 // Commented invalids are ones to have been found used by fbthrift, and so have been removed
 // So, this caused a huge performance regression in tree-sitter, removing this
 // lowers the state count by 200 and the large state count effectively goes to 0 (1200 -> 3)
-// eslint-disable-next-line no-unused-vars
 const invalid = [
   'BEGIN',
   'END',
@@ -228,7 +224,7 @@ const invalid = [
   'yield',
 ];
 
-module.exports = grammar({
+export default grammar({
   name: 'thrift',
 
   extras: $ => [
