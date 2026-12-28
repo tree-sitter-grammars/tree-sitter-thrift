@@ -1,27 +1,30 @@
 [package]
-name = "tree-sitter-thrift"
-description = "Thrift grammar for tree-sitter"
-version = "0.5.0"
 authors = [
-	"Amaan Qureshi <amaanq12@gmail.com>",
-	"duskmoon (Campbell He) <kp.campbell.he@duskmoon314.com>",
+  "duskmoon (Campbell He) <kp.campbell.he@duskmoon314.com>",
+  "Amaan Qureshi <amaanq12@gmail.com>",
 ]
-license = "MIT"
-readme = "bindings/rust/README.md"
-keywords = ["incremental", "parsing", "thrift"]
-categories = ["parsing", "text-editors"]
-repository = "https://github.com/duskmoon314/tree-sitter-thrift"
-edition = "2021"
 autoexamples = false
+categories = [ "parser-implementations", "parsing", "text-editors" ]
+description = "Thrift grammar for tree-sitter"
+edition = "2024"
+keywords = [ "incremental", "parsing", "tree-sitter", "thrift" ]
+license = "MIT"
+name = "tree-sitter-thrift"
+readme = "README.md"
+repository = "https://github.com/tree-sitter-grammars/tree-sitter-thrift"
+version = "0.5.0"
 
 build = "bindings/rust/build.rs"
-include = ["bindings/rust/*", "grammar.js", "queries/*", "src/*"]
+include = [ "bindings/rust/*", "grammar.js", "queries/*", "src/*", "tree-sitter.json", "/LICENSE" ]
 
 [lib]
 path = "bindings/rust/lib.rs"
 
 [dependencies]
-tree-sitter = "~0.20.10"
+tree-sitter-language = "0.1"
 
 [build-dependencies]
-cc = "~1.0"
+cc = "1.2"
+
+[dev-dependencies]
+tree-sitter = "0.27.3"
